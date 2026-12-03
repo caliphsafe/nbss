@@ -46,6 +46,9 @@ test('storefront output is apparel-first and old service routes redirect',async(
  const html=['index.html','shop.html','our-story.html','contact.html','faq.html'].map(file=>readFile(`dist/${file}`,'utf8'));
  const pages=(await Promise.all(html)).join(' ');
  assert.match(pages,/Shop the collection|Shop all apparel|Shop NBSS/);
+ assert.match(pages,/<style>:root\{/);
+ assert.match(pages,/--paper:#eee8d8/);
+ assert.doesNotMatch(pages,/<link rel="stylesheet" href="\/styles\.css/);
  assert.doesNotMatch(pages,/marine-supply|supply-order-form|vessel supply order|commercial supply/i);
  assert.doesNotMatch(pages,/admin\.html|admin-login|Google Sheets/i);
  const config=JSON.parse(await readFile('vercel.json','utf8'));
