@@ -49,6 +49,12 @@ test('storefront output is apparel-first and old service routes redirect',async(
  assert.match(pages,/<style>:root\{/);
  assert.match(pages,/--paper:#eee8d8/);
  assert.doesNotMatch(pages,/<link rel="stylesheet" href="\/styles\.css/);
+ for(const nav of pages.matchAll(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/g)){
+  assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
+ }
+ for(const nav of pages.matchAll(/<nav id="mobile-menu"[^>]*>([\s\S]*?)<\/nav>/g)){
+  assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
+ }
  assert.doesNotMatch(pages,/marine-supply|supply-order-form|vessel supply order|commercial supply/i);
  assert.doesNotMatch(pages,/admin\.html|admin-login|Google Sheets/i);
  const config=JSON.parse(await readFile('vercel.json','utf8'));
