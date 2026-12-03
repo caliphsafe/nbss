@@ -5,6 +5,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/marine-supply", "destination": "/shop", "permanent": true },
+    { "source": "/marine-supply.html", "destination": "/shop", "permanent": true },
+    { "source": "/admin", "destination": "/shop", "permanent": true },
+    { "source": "/admin.html", "destination": "/shop", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/plan",
@@ -21,28 +27,6 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
-      "source": "/admin",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store, private"
-        }
-      ]
-    },
-    {
-      "source": "/marine-supply",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, max-age=0, must-revalidate"
         }
       ]
     },
