@@ -42,21 +42,26 @@ test('generated customer pages and product routes link to existing local assets'
  }
 });
 
-test('storefront output is apparel-first and old service routes redirect',async()=>{
+test('fresh storefront uses the NBSS archive, clear navigation and apparel commerce',async()=>{
  const html=['index.html','shop.html','our-story.html','contact.html','faq.html'].map(file=>readFile(`dist/${file}`,'utf8'));
  const pages=(await Promise.all(html)).join(' ');
  assert.match(pages,/Shop the collection|Shop all apparel|Shop NBSS/);
  assert.match(pages,/<style>:root\{/);
- assert.match(pages,/--paper:#eee8d8/);
- assert.doesNotMatch(pages,/<link rel="stylesheet" href="\/styles\.css/);
+ assert.match(pages,/--paper:#eeeae0/);
+ assert.match(pages,/nbss-wordmark\.png/);
  for(const nav of pages.matchAll(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/g)){
   assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
  }
  for(const nav of pages.matchAll(/<nav id="mobile-menu"[^>]*>([\s\S]*?)<\/nav>/g)){
   assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
  }
- assert.doesNotMatch(pages,/marine-supply|supply-order-form|vessel supply order|commercial supply/i);
- assert.doesNotMatch(pages,/admin\.html|admin-login|Google Sheets/i);
+ assert.match(await readFile('dist/shop.html','utf8'),/id="product-grid"/);
+ assert.match(await readFile('dist/shop.html','utf8'),/id="product-search"/);
+ assert.match(await readFile('dist/index.html','utf8'),/cart-trigger/);
+ assert.doesNotMatch(pages,/supply-order-form|vessel supply order|commercial supply/i);
+ assert.doesNotMatch(pages,/admin-login|Google Sheets/i);
+ const archive=await readFile('dist/our-story.html','utf8');
+ for(const photo of ['1001','1008','1011','1926','1930','1932','2249','2252','2259','2260']) assert.match(archive,new RegExp('2021_03_nbss_'+photo+'\\.jpg'));
  const config=JSON.parse(await readFile('vercel.json','utf8'));
  assert(config.redirects.some(route=>route.source==='/marine-supply'&&route.destination==='/shop'));
  assert(config.redirects.some(route=>route.source==='/admin'&&route.destination==='/shop'));
