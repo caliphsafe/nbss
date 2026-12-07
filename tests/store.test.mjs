@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir,access} from 'node:fs/promises';
 import {checkoutURL,safeCart} from '../public/shop-utils.js';
-import {normalize} from '../lib/catalog.mjs';
+import {category,normalize} from '../lib/catalog.mjs';
 
 const raw=JSON.parse(await readFile(new URL('../data/catalog.json',import.meta.url),'utf8'));
 
@@ -29,6 +29,15 @@ test('catalog has unique products and well-formed Shopify variants',()=>{
  }
 });
 
+test('apparel is grouped into useful shopping categories',()=>{
+ const counts={};
+ for(const source of raw.products){const key=category(source);counts[key]=(counts[key]||0)+1;}
+ assert.deepEqual(counts,{'Sweatshirts':1,'T-Shirts':3,'Pants & Joggers':1,'Youth':2,'Headwear':7,'Hoodies':3});
+ assert.equal(category({title:'NBSS x Carhartt Henley Long Sleeve T-Shirt'}),'T-Shirts');
+ assert.equal(category({title:'Toddler 1/2 Zip Sweatshirt'}),'Youth');
+ assert.equal(category({title:'Youth Sweatshirt'}),'Youth');
+});
+
 test('generated customer pages and product routes link to existing local assets',async()=>{
  const pages=['index.html','shop.html','contact.html','our-story.html','faq.html','404.html',...(await readdir('dist/products')).map(file=>`products/${file}`)];
  for(const page of pages){
@@ -51,9 +60,11 @@ test('fresh storefront uses the NBSS archive, clear navigation and apparel comme
  assert.match(pages,/nbss-wordmark\.png/);
  for(const nav of pages.matchAll(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/g)){
   assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*aria-label="([^"]+)"/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
+  assert.doesNotMatch(nav[1],/<svg|nav-glyph|nav-copy/);
  }
  for(const nav of pages.matchAll(/<nav id="mobile-menu"[^>]*>([\s\S]*?)<\/nav>/g)){
   assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*aria-label="([^"]+)"/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
+  assert.doesNotMatch(nav[1],/<svg|nav-glyph|nav-copy/);
  }
  const home=await readFile('dist/index.html','utf8'),shop=await readFile('dist/shop.html','utf8');
  assert.match(shop,/id="product-grid"/);
@@ -62,7 +73,15 @@ test('fresh storefront uses the NBSS archive, clear navigation and apparel comme
  assert.match(home,/data-hero-carousel/);
  assert.ok(home.indexOf('class="hero-slide hero-port-slide is-active"')<home.indexOf('class="hero-slide hero-product-slide"'));
  assert.match(home,/data-hero-next/);assert.match(home,/data-hero-prev/);assert.match(home,/data-hero-toggle/);
- for(const category of ['Headwear','T-Shirts','Long-Sleeve Tees','Hoodies','Sweatshirts','Pants & Joggers','Youth Sweatshirts','Toddler Sweatshirts']) assert.match(shop,new RegExp('data-filter="'+category.replace(/[&]/g,'&amp;')+'"'));
+ for(const category of ['All','Headwear','T-Shirts','Hoodies','Sweatshirts','Pants & Joggers','Youth']) assert.match(shop,new RegExp('data-filter="'+category.replace(/[&]/g,'&amp;')+'"'));
+ assert.doesNotMatch(shop,/data-filter="(?:Long-Sleeve Tees|Youth Sweatshirts|Toddler Sweatshirts)"/);
+ assert.match(shop,/category-total/);
+ const styles=await readFile('public/styles.css','utf8');
+ assert.match(styles,/--hero-stage-height:680px/);
+ assert.match(styles,/\.hero-viewport\{position:relative;width:100%;height:var\(--hero-stage-height\)/);
+ assert.match(styles,/@media\(max-width:800px\)[\s\S]*?\.hero-viewport\{height:var\(--hero-stage-height\)\}/);
+ assert.match(styles,/\.brand,\.footer-wordmark\{width:178px;padding:0;border:0;background:transparent;box-shadow:none/);
+ assert.match(styles,/\.category-ticket\{position:relative;min-height:47px/);
  assert.doesNotMatch(shop,/Tees & apparel|data-filter="Layers"/);
  const pictographs=new RegExp(`[${String.fromCodePoint(0x1f300)}-${String.fromCodePoint(0x1faff)}${String.fromCodePoint(0x2600)}-${String.fromCodePoint(0x27bf)}]`,'u');
  assert.doesNotMatch(home+shop,pictographs);

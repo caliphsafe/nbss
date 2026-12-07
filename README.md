@@ -1,16 +1,16 @@
 # New Bedford Ship Supply storefront
 
-An apparel-focused storefront for New Bedford Ship Supply, built around the Front Street home port and the company's working-waterfront photo archive. The visual system pairs the NBSS wordmark, black/red/white identity and archival harbor imagery with a clear, product-first shopping experience.
+An apparel storefront for New Bedford Ship Supply, built around the real people, gear and working waterfront of New Bedford. The visual system uses the NBSS wordmark, archival photography and a restrained paper, black and signal-red palette.
 
 ## Storefront
 
-- Main navigation: Home, Shop, About and Contact.
-- Product-type collection filters for headwear, tees, long sleeves, hoodies, sweatshirts, pants, youth and toddler goods, plus search and sorting.
-- Product variants, availability refresh, shopping bag and Shopify cart checkout.
-- A New Bedford field history with a researched founder profile, fishing-port timeline, source notes and the supplied waterfront photo archive.
-- Contact and shopping FAQ pages.
-- A custom numbered port-signal navigation, hand-drawn marine SVG icon set and an accessible moving homepage feature with a harbor opening frame followed by direct-to-product features.
-- Responsive layouts, reduced-motion support, local Barlow fonts and product photography.
+- Main navigation: Home, Shop, About and Contact, presented as an unboxed numbered route index.
+- A fixed-height, five-frame homepage feature: the New Bedford fleet opens the sequence, followed by four shoppable products.
+- Compact collection filters: All goods, Headwear, T-Shirts, Hoodies, Sweatshirts, Pants & Joggers, and Youth.
+- T-shirts and long-sleeve shirts share the T-Shirts collection. All children's sizes and styles share Youth.
+- Shopify product variants, availability refresh, shopping bag and cart checkout.
+- A researched company history, fishing-port timeline, contact page and shopping FAQ.
+- Responsive layouts, reduced-motion support, keyboard access and locally bundled Barlow fonts.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ The project uses the repository root, framework preset **Other**, build command 
 
 ## Shopify catalog and checkout
 
-The existing NBSS Shopify store is `new-bedford.myshopify.com`. The site refreshes its public product catalog through `/api/catalog` and uses Shopify cart permalinks for checkout. Shopify confirms final inventory, shipping, tax and payment.
+The NBSS Shopify store is `new-bedford.myshopify.com`. The site refreshes its public product catalog through `/api/catalog` and uses Shopify cart permalinks for checkout. Shopify confirms final inventory, shipping, tax and payment.
 
 Product titles, descriptions, options, prices and variant IDs are also stored as a build-time snapshot in `data/catalog.json`. When the collection changes, run:
 
@@ -42,8 +42,9 @@ npm test
 
 A product needs a primary image at `public/images/<product-handle>.jpg`. Product gallery images can load from Shopify.
 
-## Assets
+## Assets and design direction
 
-- NBSS wordmark and logo: `public/images/nbss-wordmark.png` and `public/images/nbss-logo.png`.
+- NBSS wordmark: `public/images/nbss-wordmark.png`.
 - Supplied New Bedford photo archive: `public/images/2021_03_nbss_*.jpg`.
 - Barlow and Barlow Condensed fonts are bundled in `public/fonts/` under the SIL Open Font License.
+- The 43DOU creative brief, reference review and two design-critique passes are recorded in `docs/creative-direction-43dou.md`.
