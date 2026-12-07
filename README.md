@@ -5,11 +5,12 @@ An apparel-focused storefront for New Bedford Ship Supply, built around the Fron
 ## Storefront
 
 - Main navigation: Home, Shop, About and Contact.
-- Apparel collection with category filters, search, sorting and individual product pages.
+- Product-type collection filters for headwear, tees, long sleeves, hoodies, sweatshirts, pants, youth and toddler goods, plus search and sorting.
 - Product variants, availability refresh, shopping bag and Shopify cart checkout.
-- About page built as a photo essay with the supplied New Bedford waterfront archive.
+- A New Bedford field history with a researched founder profile, fishing-port timeline, source notes and the supplied waterfront photo archive.
 - Contact and shopping FAQ pages.
-- Responsive layouts, local Barlow fonts, product photography and accessible navigation.
+- A custom numbered port-signal navigation, hand-drawn marine SVG icon set and an accessible moving homepage feature with a harbor opening frame followed by direct-to-product features.
+- Responsive layouts, reduced-motion support, local Barlow fonts and product photography.
 
 ## Run locally
 

@@ -47,21 +47,30 @@ test('fresh storefront uses the NBSS archive, clear navigation and apparel comme
  const pages=(await Promise.all(html)).join(' ');
  assert.match(pages,/Shop the collection|Shop all apparel|Shop NBSS/);
  assert.match(pages,/<style>:root\{/);
- assert.match(pages,/--paper:#eeeae0/);
+ assert.match(pages,/--paper:#e8e4d8/);
  assert.match(pages,/nbss-wordmark\.png/);
  for(const nav of pages.matchAll(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/g)){
-  assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
+  assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*aria-label="([^"]+)"/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
  }
  for(const nav of pages.matchAll(/<nav id="mobile-menu"[^>]*>([\s\S]*?)<\/nav>/g)){
-  assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*>(.*?)<\/a>/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
+  assert.deepEqual([...nav[1].matchAll(/<a\b[^>]*aria-label="([^"]+)"/g)].map(link=>link[1]),['Home','Shop','About','Contact']);
  }
- assert.match(await readFile('dist/shop.html','utf8'),/id="product-grid"/);
- assert.match(await readFile('dist/shop.html','utf8'),/id="product-search"/);
- assert.match(await readFile('dist/index.html','utf8'),/cart-trigger/);
+ const home=await readFile('dist/index.html','utf8'),shop=await readFile('dist/shop.html','utf8');
+ assert.match(shop,/id="product-grid"/);
+ assert.match(shop,/id="product-search"/);
+ assert.match(home,/cart-trigger/);
+ assert.match(home,/data-hero-carousel/);
+ assert.ok(home.indexOf('class="hero-slide hero-port-slide is-active"')<home.indexOf('class="hero-slide hero-product-slide"'));
+ assert.match(home,/data-hero-next/);assert.match(home,/data-hero-prev/);assert.match(home,/data-hero-toggle/);
+ for(const category of ['Headwear','T-Shirts','Long-Sleeve Tees','Hoodies','Sweatshirts','Pants & Joggers','Youth Sweatshirts','Toddler Sweatshirts']) assert.match(shop,new RegExp('data-filter="'+category.replace(/[&]/g,'&amp;')+'"'));
+ assert.doesNotMatch(shop,/Tees & apparel|data-filter="Layers"/);
+ const pictographs=new RegExp(`[${String.fromCodePoint(0x1f300)}-${String.fromCodePoint(0x1faff)}${String.fromCodePoint(0x2600)}-${String.fromCodePoint(0x27bf)}]`,'u');
+ assert.doesNotMatch(home+shop,pictographs);
  assert.doesNotMatch(pages,/supply-order-form|vessel supply order|commercial supply/i);
  assert.doesNotMatch(pages,/admin-login|Google Sheets/i);
  const archive=await readFile('dist/our-story.html','utf8');
  for(const photo of ['1001','1008','1011','1926','1930','1932','2249','2252','2259','2260']) assert.match(archive,new RegExp('2021_03_nbss_'+photo+'\\.jpg'));
+ assert.match(archive,/RASmus|RASMUS/);assert.match(archive,/Sarah Ellis/);assert.match(archive,/1931/);assert.match(archive,/1952/);assert.match(archive,/history-sources/);
  const config=JSON.parse(await readFile('vercel.json','utf8'));
  assert(config.redirects.some(route=>route.source==='/marine-supply'&&route.destination==='/shop'));
  assert(config.redirects.some(route=>route.source==='/admin'&&route.destination==='/shop'));
