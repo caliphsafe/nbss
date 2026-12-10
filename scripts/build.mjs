@@ -21,6 +21,20 @@ const styles=await readFile('public/styles.css','utf8');
 const assetVersion=createHash('sha256').update(styles).update(await readFile('public/app.js')).update(await readFile('public/shop-utils.js')).digest('hex').slice(0,12);
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
+
+// Keep the client proposal available alongside the storefront.
+await cp('public/proposal-v2', 'dist/proposal-v2', {recursive:true});
+const proposalHTML = await readFile('public/proposal-v2/index.html', 'utf8');
+const proposalImages = new Set([
+ ...[...proposalHTML.matchAll(/(?:src|href)="(\/images\/[^"]+)"/g)].map(match => match[1]),
+ ...[...proposalHTML.matchAll(/url\('(\/images\/[^']+)'\)/g)].map(match => match[1])
+]);
+for (const asset of proposalImages) {
+ const destination = 'dist' + asset;
+ await mkdir(destination.slice(0, destination.lastIndexOf('/')), {recursive:true});
+ await cp('public' + asset, destination);
+}
+
 await cp('public/app.js','dist/app.js');
 await cp('public/shop-utils.js','dist/shop-utils.js');
 await cp('public/styles.css','dist/styles.css');
